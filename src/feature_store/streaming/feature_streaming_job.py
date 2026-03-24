@@ -8,6 +8,8 @@ Usage:
     Databricks: configured via job parameters
 """
 
+from typing import override
+
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
@@ -22,11 +24,13 @@ class FeatureStreamingJob(SparkStreamingJob):
     aggregations, and writes the combined feature set to Delta.
     """
 
+    @override
     def read_input(self) -> DataFrame:
         self.logger.info("Starting transaction stream from %s", self.config.source_path)
         return self.spark.readStream.format("delta").load(self.config.source_path)
 
-    def compute_streaming(self, df: DataFrame) -> DataFrame:
+    @override
+    def compute(self, df: DataFrame) -> DataFrame:
         hourly = compute_hourly_features(df)
         daily = compute_daily_features(df)
 
@@ -51,6 +55,7 @@ class FeatureStreamingJob(SparkStreamingJob):
 
         return features
 
+    @override
     def get_trigger(self) -> dict:
         return {"processingTime": "30 seconds"}
 

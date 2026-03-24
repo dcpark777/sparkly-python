@@ -1,0 +1,7 @@
+job_name: velocity_features_batch
+env: dev
+source_path: /mnt/raw/transactions
+target_path: /mnt/features/velocity_features
+extra:
+  email_lookup_path: /mnt/lookups/user_email
+  email_join_key: user_id

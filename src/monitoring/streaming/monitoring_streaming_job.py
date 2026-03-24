@@ -9,6 +9,8 @@ Usage:
     Databricks: configured via job parameters
 """
 
+from typing import override
+
 from pyspark.sql import DataFrame
 
 # Ensure all metrics are registered
@@ -29,11 +31,13 @@ class MonitoringStreamingJob(SparkStreamingJob):
         self._enabled_configs = [m for m in self.monitoring_config.metrics if m.enabled]
         self.metrics = get_metrics([m.name for m in self._enabled_configs])
 
+    @override
     def read_input(self) -> DataFrame:
         self.logger.info("Starting inference log stream from %s", self.config.source_path)
         return self.spark.readStream.format("delta").load(self.config.source_path)
 
-    def compute_streaming(self, df: DataFrame) -> DataFrame:
+    @override
+    def compute(self, df: DataFrame) -> DataFrame:
         self.logger.info(
             "Computing %d metrics: %s",
             len(self.metrics),
@@ -41,6 +45,7 @@ class MonitoringStreamingJob(SparkStreamingJob):
         )
         return apply_metrics_streaming(df, self.metrics, self._enabled_configs, self.monitoring_config)
 
+    @override
     def get_trigger(self) -> dict:
         return {"processingTime": "60 seconds"}
 

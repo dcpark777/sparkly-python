@@ -3,6 +3,8 @@
 Computes percentile latencies (p50/p95/p99) and request count per window.
 """
 
+from typing import override
+
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
@@ -15,9 +17,11 @@ _DEFAULT_PERCENTILES = [0.5, 0.95, 0.99]
 
 @register_metric
 class LatencyThroughputMetric(MetricPlugin):
+    @override
     def name(self) -> str:
         return "latency_throughput"
 
+    @override
     def compute(
         self,
         df: DataFrame,
@@ -61,6 +65,7 @@ class LatencyThroughputMetric(MetricPlugin):
             F.current_timestamp().alias("computed_at"),
         )
 
+    @override
     def compute_batch(
         self,
         df: DataFrame,

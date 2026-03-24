@@ -6,6 +6,8 @@ max absolute z-score deviation from baseline when a baseline_path is
 configured, or the feature stddev otherwise.
 """
 
+from typing import override
+
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
@@ -15,6 +17,7 @@ from src.monitoring.metrics.registry import register_metric
 
 @register_metric
 class DataDriftMetric(MetricPlugin):
+    @override
     def name(self) -> str:
         return "data_drift"
 
@@ -67,6 +70,7 @@ class DataDriftMetric(MetricPlugin):
             F.current_timestamp().alias("computed_at"),
         )
 
+    @override
     def compute(
         self,
         df: DataFrame,
@@ -79,6 +83,7 @@ class DataDriftMetric(MetricPlugin):
             df, window_duration, slide_duration, params, use_watermark=True, watermark=watermark
         )
 
+    @override
     def compute_batch(
         self,
         df: DataFrame,

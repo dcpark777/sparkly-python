@@ -4,6 +4,8 @@ Tracks prediction value statistics (min, max, mean, stddev, count)
 per window for anomaly detection and distribution monitoring.
 """
 
+from typing import override
+
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
@@ -15,6 +17,7 @@ _DEFAULT_PREDICTION_COLUMN = "prediction"
 
 @register_metric
 class PredictionDistributionMetric(MetricPlugin):
+    @override
     def name(self) -> str:
         return "prediction_distribution"
 
@@ -48,6 +51,7 @@ class PredictionDistributionMetric(MetricPlugin):
             F.max(pred_col).alias("max_prediction"),
         ]
 
+    @override
     def compute(
         self,
         df: DataFrame,
@@ -69,6 +73,7 @@ class PredictionDistributionMetric(MetricPlugin):
         )
         return self._format_output(windowed)
 
+    @override
     def compute_batch(
         self,
         df: DataFrame,

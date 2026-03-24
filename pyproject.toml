@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "sparkly-python"
 version = "0.1.0"
 description = "Spark jobs for batch and structured streaming on Databricks"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "pyspark>=3.5.0",
     "delta-spark>=3.1.0",
@@ -20,6 +20,8 @@ sparkly-batch-v2 = "src.examples.batch.example_batch_job_v2:main"
 sparkly-stream = "src.examples.streaming.example_streaming_job:main"
 sparkly-stream-v2 = "src.examples.streaming.example_streaming_job_v2:main"
 sparkly-feature-store = "src.feature_store.streaming.feature_streaming_job:main"
+sparkly-velocity-batch = "src.feature_store.batch.velocity_batch_job:main"
+sparkly-velocity-stream = "src.feature_store.streaming.velocity_streaming_job:main"
 sparkly-monitoring-batch = "src.monitoring.batch.monitoring_batch_job:main"
 sparkly-monitoring-stream = "src.monitoring.streaming.monitoring_streaming_job:main"
 
@@ -47,7 +49,7 @@ dev = [
 include = ["src*"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py312"
 line-length = 120
 
 [tool.ruff.lint]
@@ -63,7 +65,7 @@ markers = [
 ]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 ignore_missing_imports = true

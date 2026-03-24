@@ -8,6 +8,8 @@ Usage:
     Databricks: configured via job parameters
 """
 
+from typing import override
+
 from pyspark.sql import DataFrame
 
 # Ensure all metrics are registered
@@ -28,11 +30,13 @@ class MonitoringBatchJob(SparkBatchJob):
         self._enabled_configs = [m for m in self.monitoring_config.metrics if m.enabled]
         self.metrics = get_metrics([m.name for m in self._enabled_configs])
 
+    @override
     def read_input(self) -> DataFrame:
         self.logger.info("Reading inference logs from %s", self.config.source_path)
         return self.spark.read.format("delta").load(self.config.source_path)
 
-    def compute_batch(self, df: DataFrame) -> DataFrame:
+    @override
+    def compute(self, df: DataFrame) -> DataFrame:
         self.logger.info(
             "Computing %d metrics: %s",
             len(self.metrics),

@@ -4,6 +4,8 @@ Tracks error counts, null prediction counts, total requests, and
 error rate per window.
 """
 
+from typing import override
+
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
@@ -16,6 +18,7 @@ _DEFAULT_PREDICTION_COLUMN = "prediction"
 
 @register_metric
 class ErrorRateMetric(MetricPlugin):
+    @override
     def name(self) -> str:
         return "error_rate"
 
@@ -45,6 +48,7 @@ class ErrorRateMetric(MetricPlugin):
             F.current_timestamp().alias("computed_at"),
         )
 
+    @override
     def compute(
         self,
         df: DataFrame,
@@ -66,6 +70,7 @@ class ErrorRateMetric(MetricPlugin):
         )
         return self._format_output(windowed)
 
+    @override
     def compute_batch(
         self,
         df: DataFrame,

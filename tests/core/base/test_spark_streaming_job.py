@@ -43,10 +43,10 @@ class _TestStreamingJob(SparkStreamingJob):
     def read_input(self) -> DataFrame:
         return self.spark.readStream.format("rate").option("rowsPerSecond", "10").load()
 
-    def compute_streaming(self, df: DataFrame) -> DataFrame:
+    def compute(self, df: DataFrame) -> DataFrame:
         return df
 
-    def write_streaming_output(self, df: DataFrame) -> StreamingQuery:
+    def write_output(self, df: DataFrame) -> StreamingQuery:
         """Write using parquet to avoid Delta jar dependency in tests."""
         return (
             df.writeStream.format("parquet")
@@ -66,11 +66,11 @@ class TestSparkStreamingJobPipeline:
         assert job._streaming_query is not None
         assert not job._streaming_query.isActive
 
-    def test_post_process_streaming_called(self, spark: SparkSession, config: JobConfig) -> None:
+    def test_post_process_called(self, spark: SparkSession, config: JobConfig) -> None:
         post_processed: list[bool] = []
 
         class _PostProcessJob(_TestStreamingJob):
-            def post_process_streaming(self, query: StreamingQuery) -> None:
+            def post_process(self, query: StreamingQuery) -> None:
                 post_processed.append(True)
 
         job = _PostProcessJob(config, spark)
@@ -81,3 +81,40 @@ class TestSparkStreamingJobPipeline:
         """stop() should not raise when no query has been started."""
         job = _TestStreamingJob(config, spark)
         job.stop()  # Should not raise
+
+    def test_pluggable_input_source(self, spark: SparkSession, config: JobConfig) -> None:
+        """Job can use an InputSource instead of overriding read_input."""
+
+        class _RateSource:
+            def read(self, spark_session):
+                return spark_session.readStream.format("rate").option("rowsPerSecond", "10").load()
+
+        class _SourceJob(SparkStreamingJob):
+            def compute(self, df):
+                return df
+
+            def write_output(self, df):
+                return (
+                    df.writeStream.format("parquet")
+                    .outputMode("append")
+                    .option("checkpointLocation", self.config.checkpoint_path)
+                    .trigger(availableNow=True)
+                    .start(self.config.target_path)
+                )
+
+        job = _SourceJob(config, input_source=_RateSource())
+        job._spark = spark
+        job.run()
+        assert job._streaming_query is not None
+
+    def test_no_source_no_override_raises(self, spark: SparkSession, config: JobConfig) -> None:
+        """Job without InputSource or read_input override raises NotImplementedError."""
+
+        class _NoReadJob(SparkStreamingJob):
+            def compute(self, df):
+                return df
+
+        job = _NoReadJob(config)
+        job._spark = spark
+        with pytest.raises(NotImplementedError):
+            job.run()
