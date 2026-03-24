@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sparkly-python"
+version = "0.1.0"
+description = "Spark jobs for batch and structured streaming on Databricks"
+requires-python = ">=3.10"
+dependencies = [
+    "pyspark>=3.5.0",
+    "delta-spark>=3.1.0",
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+sparkly-batch = "src.examples.batch.example_batch_job:main"
+sparkly-batch-v2 = "src.examples.batch.example_batch_job_v2:main"
+sparkly-stream = "src.examples.streaming.example_streaming_job:main"
+sparkly-stream-v2 = "src.examples.streaming.example_streaming_job_v2:main"
+sparkly-feature-store = "src.feature_store.streaming.feature_streaming_job:main"
+sparkly-monitoring-batch = "src.monitoring.batch.monitoring_batch_job:main"
+sparkly-monitoring-stream = "src.monitoring.streaming.monitoring_streaming_job:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "chispa>=0.10",
+    "ruff>=0.3.0",
+    "mypy>=1.8",
+    "pre-commit>=3.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "chispa>=0.10",
+    "ruff>=0.3.0",
+    "mypy>=1.8",
+    "pre-commit>=3.6",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["N812"]  # Allow PySpark convention: import functions as F
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests requiring a Spark session",
+]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true

@@ -1,0 +1,40 @@
+{
+  "name": "sparkly-example-batch",
+  "tasks": [
+    {
+      "task_key": "run_batch",
+      "python_wheel_task": {
+        "package_name": "sparkly_python",
+        "entry_point": "sparkly-batch",
+        "parameters": ["--config", "conf/prod/example_batch.yaml"]
+      },
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 2
+      },
+      "libraries": [
+        {
+          "whl": "s3://your-datalake/wheels/sparkly_python-0.1.0-py3-none-any.whl"
+        },
+        {
+          "pypi": {
+            "package": "pydantic>=2.0"
+          }
+        },
+        {
+          "pypi": {
+            "package": "pyyaml>=6.0"
+          }
+        }
+      ]
+    }
+  ],
+  "schedule": {
+    "quartz_cron_expression": "0 0 6 * * ?",
+    "timezone_id": "UTC"
+  },
+  "email_notifications": {
+    "on_failure": []
+  }
+}

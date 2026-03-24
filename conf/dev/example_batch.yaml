@@ -1,0 +1,4 @@
+job_name: example_batch
+env: dev
+source_path: /mnt/raw/events
+target_path: /mnt/curated/events_deduped

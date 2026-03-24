@@ -1,0 +1,33 @@
+job_name: ml_monitoring_streaming
+env: dev
+source_path: /mnt/inference_logs/my_model
+target_path: /mnt/monitoring/my_model/metrics
+checkpoint_path: /mnt/checkpoints/ml_monitoring_streaming
+extra:
+  model_name: fraud_detector
+  model_version: "v2.1"
+  baseline_path: /mnt/baselines/fraud_detector_v2.1
+  window:
+    duration: "1 hour"
+    slide: "15 minutes"
+    watermark: "10 minutes"
+  metrics:
+    - name: latency_throughput
+      enabled: true
+      params:
+        latency_column: latency_ms
+        percentiles: [0.5, 0.95, 0.99]
+    - name: error_rate
+      enabled: true
+      params:
+        error_column: error_code
+        null_prediction_column: prediction
+    - name: prediction_distribution
+      enabled: true
+      params:
+        prediction_column: prediction
+    - name: data_drift
+      enabled: true
+      params:
+        features: [amount, merchant_count, avg_latency]
+        threshold: 0.05

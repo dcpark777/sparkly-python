@@ -1,0 +1,36 @@
+{
+  "name": "sparkly-monitoring-streaming",
+  "tasks": [
+    {
+      "task_key": "run_monitoring_stream",
+      "python_wheel_task": {
+        "package_name": "sparkly_python",
+        "entry_point": "sparkly-monitoring-stream",
+        "parameters": ["--config", "conf/prod/monitoring_streaming.yaml"]
+      },
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 2
+      },
+      "libraries": [
+        {
+          "whl": "s3://your-datalake/wheels/sparkly_python-0.1.0-py3-none-any.whl"
+        },
+        {
+          "pypi": {
+            "package": "pydantic>=2.0"
+          }
+        },
+        {
+          "pypi": {
+            "package": "pyyaml>=6.0"
+          }
+        }
+      ]
+    }
+  ],
+  "continuous": {
+    "pause_status": "UNPAUSED"
+  }
+}

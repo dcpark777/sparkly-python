@@ -1,0 +1,4 @@
+job_name: example_batch
+env: prod
+source_path: abfss://raw@proddatalake.dfs.core.windows.net/events
+target_path: abfss://curated@proddatalake.dfs.core.windows.net/events_deduped

@@ -1,0 +1,5 @@
+job_name: example_streaming
+env: dev
+source_path: /mnt/raw/events_stream
+target_path: /mnt/curated/events_stream_processed
+checkpoint_path: /mnt/checkpoints/example_streaming
